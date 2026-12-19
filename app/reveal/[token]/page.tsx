@@ -110,7 +110,7 @@ function RevealContent() {
                 <p className="text-[11px] text-emerald-100/60">No la compartas</p>
               </div>
             </div>
-            <span className="font-mono text-2xl font-extrabold tracking-widest text-amber-300 bg-black/40 px-3 py-1 rounded-lg border border-amber-400/30">
+            <span className="font-mono text-sm font-extrabold tracking-wide text-amber-300 bg-black/40 px-3 py-1.5 rounded-lg border border-amber-400/30 break-all">
               {data.giver_pin}
             </span>
           </div>
