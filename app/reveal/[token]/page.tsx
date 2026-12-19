@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Gift, Sparkles, ListChecks } from 'lucide-react';
@@ -21,12 +21,13 @@ const SNOWFLAKES = [
   { left: '88%', duration: '14s', delay: '0.5s', size: '1.2rem' },
 ];
 
-export default function RevealPage() {
+function RevealContent() {
   const { token } = useParams();
   const [data, setData] = useState<RevealData | null>(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
+    if (!token) return;
     fetch(`/api/reveal/${token}`)
       .then((res) => res.json().then((json) => ({ ok: res.ok, json })))
       .then(({ ok, json }) => {
@@ -134,5 +135,19 @@ export default function RevealPage() {
         </div>
       </div>
     </main>
+  );
+}
+
+export default function RevealPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen flex items-center justify-center p-6">
+          <p className="text-amber-200 animate-pulse text-lg">Abriendo tu sobre secreto...</p>
+        </main>
+      }
+    >
+      <RevealContent />
+    </Suspense>
   );
 }
