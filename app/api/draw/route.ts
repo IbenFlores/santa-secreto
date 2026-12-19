@@ -3,8 +3,9 @@ import pool from '@/lib/db';
 
 export async function POST(req: Request) {
   const { names } = await req.json();
-  const cleanNames: string[] = [...new Set(names.map((n: string) => n.trim()).filter(Boolean))];
-
+  const cleanNames: string[] = Array.from(
+    new Set((names as string[]).map((n) => n.trim()).filter(Boolean))
+  );  
   if (cleanNames.length < 3) {
     return NextResponse.json({ error: 'Mínimo 3 participantes' }, { status: 400 });
   }
