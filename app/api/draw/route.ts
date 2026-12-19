@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
 import pool from '@/lib/db';
 
+function generatePin() {
+  return Math.floor(1000 + Math.random() * 9000).toString();
+}
+
 export async function POST(req: Request) {
   const { names } = await req.json();
   const cleanNames: string[] = Array.from(
@@ -18,9 +22,10 @@ export async function POST(req: Request) {
 
     const inserted = [];
     for (const name of cleanNames) {
+      const pin = generatePin();
       const res = await client.query(
-        'INSERT INTO participants (name) VALUES ($1) RETURNING id, name, token',
-        [name]
+        'INSERT INTO participants (name, pin) VALUES ($1, $2) RETURNING id, name, token, pin',
+        [name, pin]
       );
       inserted.push(res.rows[0]);
     }

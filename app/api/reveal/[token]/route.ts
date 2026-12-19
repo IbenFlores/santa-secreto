@@ -11,6 +11,7 @@ export async function GET(
     const res = await pool.query(
       `SELECT 
          giver.name AS giver_name,
+         giver.pin AS giver_pin,
          receiver.name AS receiver_name,
          receiver.wish_1,
          receiver.wish_2,

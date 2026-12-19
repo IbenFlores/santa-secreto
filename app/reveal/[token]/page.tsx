@@ -3,10 +3,11 @@
 import { Suspense, useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import { Gift, Sparkles, ListChecks } from 'lucide-react';
+import { Gift, Sparkles, ListChecks, KeyRound } from 'lucide-react';
 
 type RevealData = {
   giver_name: string;
+  giver_pin: string;
   receiver_name: string;
   wish_1: string;
   wish_2: string;
@@ -99,6 +100,19 @@ function RevealContent() {
             <h2 className="text-4xl font-extrabold text-white tracking-tight">
               {data.receiver_name}
             </h2>
+          </div>
+
+          <div className="bg-amber-500/10 border border-amber-400/30 rounded-2xl p-4 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-left">
+              <KeyRound className="w-5 h-5 text-amber-300 shrink-0" />
+              <div>
+                <p className="text-xs text-amber-200/80">Tu clave para la lista de deseos</p>
+                <p className="text-[11px] text-emerald-100/60">No la compartas</p>
+              </div>
+            </div>
+            <span className="font-mono text-2xl font-extrabold tracking-widest text-amber-300 bg-black/40 px-3 py-1 rounded-lg border border-amber-400/30">
+              {data.giver_pin}
+            </span>
           </div>
 
           <div className="bg-black/30 border border-emerald-500/25 rounded-2xl p-5 text-left space-y-3">

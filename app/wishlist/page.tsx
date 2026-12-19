@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Gift, Sparkles, ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { Gift, Sparkles, ArrowLeft, CheckCircle2, KeyRound } from 'lucide-react';
 
 const SNOWFLAKES = [
   { left: '8%', duration: '14s', delay: '0s', size: '1rem' },
@@ -15,8 +15,11 @@ const SNOWFLAKES = [
 export default function WishlistPage() {
   const [names, setNames] = useState<string[]>([]);
   const [selectedName, setSelectedName] = useState('');
+  const [pin, setPin] = useState('');
+  const [unlocked, setUnlocked] = useState(false);
   const [wishes, setWishes] = useState({ wish_1: '', wish_2: '', wish_3: '' });
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     fetch('/api/wishlist')
@@ -24,29 +27,42 @@ export default function WishlistPage() {
       .then((data) => setNames(data.names || []));
   }, []);
 
-  const loadWishes = async (name: string) => {
-    setSelectedName(name);
+  const handleUnlock = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
     setSaved(false);
-    if (!name) return;
-    const res = await fetch(`/api/wishlist?name=${encodeURIComponent(name)}`);
+    const res = await fetch(
+      `/api/wishlist?name=${encodeURIComponent(selectedName)}&pin=${encodeURIComponent(pin.trim())}`
+    );
+    const data = await res.json();
     if (res.ok) {
-      const data = await res.json();
       setWishes({
         wish_1: data.wish_1 || '',
         wish_2: data.wish_2 || '',
         wish_3: data.wish_3 || '',
       });
+      setUnlocked(true);
+    } else {
+      setUnlocked(false);
+      setError(data.error || 'Contraseña incorrecta');
     }
   };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
+    setSaved(false);
     const res = await fetch('/api/wishlist', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: selectedName, ...wishes }),
+      body: JSON.stringify({ name: selectedName, pin: pin.trim(), ...wishes }),
     });
-    if (res.ok) setSaved(true);
+    const data = await res.json();
+    if (res.ok) {
+      setSaved(true);
+    } else {
+      setError(data.error || 'No se pudo guardar');
+    }
   };
 
   return (
@@ -88,31 +104,85 @@ export default function WishlistPage() {
           </Link>
         </div>
 
-        <form
-          onSubmit={handleSave}
-          className="bg-white/5 backdrop-blur-md border border-amber-200/20 rounded-2xl p-6 shadow-2xl shadow-black/40 space-y-5"
-        >
-          <div className="space-y-1.5">
-            <label className="block text-sm font-semibold text-amber-200">
-              Selecciona tu nombre
-            </label>
-            <select
-              value={selectedName}
-              onChange={(e) => loadWishes(e.target.value)}
-              required
-              className="w-full rounded-xl bg-black/50 border border-emerald-500/30 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 outline-none p-3 text-white transition"
-            >
-              <option value="" className="bg-slate-900">-- Elegir --</option>
-              {names.map((n) => (
-                <option key={n} value={n} className="bg-slate-900">
-                  {n}
-                </option>
-              ))}
-            </select>
-          </div>
+        <div className="bg-white/5 backdrop-blur-md border border-amber-200/20 rounded-2xl p-6 shadow-2xl shadow-black/40 space-y-5">
+          {!unlocked ? (
+            <form onSubmit={handleUnlock} className="space-y-4">
+              <div className="space-y-1.5">
+                <label className="block text-sm font-semibold text-amber-200">
+                  Selecciona tu nombre
+                </label>
+                <select
+                  value={selectedName}
+                  onChange={(e) => {
+                    setSelectedName(e.target.value);
+                    setError('');
+                  }}
+                  required
+                  className="w-full rounded-xl bg-black/50 border border-emerald-500/30 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 outline-none p-3 text-white transition"
+                >
+                  <option value="" className="bg-slate-900">-- Elegir --</option>
+                  {names.map((n) => (
+                    <option key={n} value={n} className="bg-slate-900">
+                      {n}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-          {selectedName && (
-            <div className="space-y-3 pt-2 border-t border-white/10">
+              <div className="space-y-1.5">
+                <label className="block text-sm font-semibold text-amber-200 flex items-center gap-1.5">
+                  <KeyRound className="w-4 h-4 text-amber-300" />
+                  Tu clave de 4 dígitos
+                </label>
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  placeholder="Ej: 4821"
+                  value={pin}
+                  onChange={(e) => {
+                    setPin(e.target.value);
+                    setError('');
+                  }}
+                  required
+                  className="w-full rounded-xl bg-black/40 border border-emerald-500/30 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 outline-none p-3 text-white placeholder-emerald-200/30 transition"
+                />
+                <p className="text-xs text-emerald-100/60">
+                  Encuentra tu clave abriendo el link secreto que te enviaron.
+                </p>
+              </div>
+
+              {error && (
+                <p className="text-sm text-red-300 bg-red-500/10 border border-red-400/30 rounded-xl p-3 text-center">
+                  {error}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-600 via-amber-500 to-amber-600 hover:from-amber-500 hover:via-amber-400 hover:to-amber-500 text-slate-950 font-bold shadow-lg transition cursor-pointer"
+              >
+                Ingresar a mi lista
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleSave} className="space-y-4">
+              <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                <span className="text-sm font-semibold text-amber-200">
+                  Lista de <span className="text-white">{selectedName}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUnlocked(false);
+                    setPin('');
+                    setSaved(false);
+                  }}
+                  className="text-xs text-emerald-200/70 hover:text-amber-300 underline cursor-pointer"
+                >
+                  Cambiar usuario
+                </button>
+              </div>
+
               <p className="text-xs text-emerald-100/70 flex items-center gap-1.5">
                 <Gift className="w-3.5 h-3.5 text-red-400" />
                 Escribe hasta 3 opciones de regalo para tu Santa Secreto:
@@ -139,6 +209,12 @@ export default function WishlistPage() {
                 className="w-full rounded-xl bg-black/40 border border-emerald-500/30 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 outline-none p-3 text-white placeholder-emerald-200/30 transition"
               />
 
+              {error && (
+                <p className="text-sm text-red-300 bg-red-500/10 border border-red-400/30 rounded-xl p-3 text-center">
+                  {error}
+                </p>
+              )}
+
               <button
                 type="submit"
                 className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-emerald-700 hover:from-emerald-600 hover:via-emerald-500 hover:to-emerald-600 border border-emerald-400/40 text-white font-bold shadow-lg shadow-emerald-950/60 transition cursor-pointer"
@@ -152,9 +228,9 @@ export default function WishlistPage() {
                   Lista guardada correctamente.
                 </div>
               )}
-            </div>
+            </form>
           )}
-        </form>
+        </div>
       </div>
     </main>
   );
