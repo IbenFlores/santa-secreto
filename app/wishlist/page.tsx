@@ -132,12 +132,11 @@ export default function WishlistPage() {
               <div className="space-y-1.5">
                 <label className="block text-sm font-semibold text-amber-200 flex items-center gap-1.5">
                   <KeyRound className="w-4 h-4 text-amber-300" />
-                  Tu clave de 4 dígitos
+                  Tu clave secreta
                 </label>
                 <input
-                  type="password"
-                  inputMode="numeric"
-                  placeholder="Ej: 4821"
+                  type="text"
+                  placeholder="Ej: DRAGOON-FLOOR-TANK-19"
                   value={pin}
                   onChange={(e) => {
                     setPin(e.target.value);

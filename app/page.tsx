@@ -2,12 +2,13 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Gift, Sparkles, Copy, Check, ListChecks } from 'lucide-react';
+import { Gift, Sparkles, Copy, Check, ListChecks, ShieldCheck } from 'lucide-react';
 
 type ParticipantLink = {
   id: string;
   name: string;
   token: string;
+  pin: string;
 };
 
 const SNOWFLAKES = [
@@ -23,6 +24,7 @@ const SNOWFLAKES = [
 
 export default function HomePage() {
   const [input, setInput] = useState('');
+  const [adminPassword, setAdminPassword] = useState('');
   const [links, setLinks] = useState<ParticipantLink[]>([]);
   const [loading, setLoading] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -33,7 +35,7 @@ export default function HomePage() {
     const res = await fetch('/api/draw', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ names }),
+      body: JSON.stringify({ names, adminPassword }),
     });
     const data = await res.json();
     if (res.ok) {
@@ -104,9 +106,24 @@ export default function HomePage() {
             placeholder="Ana&#10;Carlos&#10;Lucia"
             className="w-full rounded-xl bg-black/40 border border-emerald-500/30 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 outline-none p-4 text-white placeholder-emerald-200/30 transition"
           />
+
+          <div className="space-y-1.5">
+            <label className="flex items-center gap-1.5 text-sm font-semibold text-amber-200">
+              <ShieldCheck className="w-4 h-4 text-emerald-400" />
+              Contraseña de Administrador
+            </label>
+            <input
+              type="password"
+              value={adminPassword}
+              onChange={(e) => setAdminPassword(e.target.value)}
+              placeholder="Solo tú puedes generar o reiniciar el sorteo"
+              className="w-full rounded-xl bg-black/40 border border-emerald-500/30 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 outline-none p-3 text-white placeholder-emerald-200/30 transition"
+            />
+          </div>
+
           <button
             onClick={handleDraw}
-            disabled={loading}
+            disabled={loading || !adminPassword}
             className="w-full py-3.5 rounded-xl bg-gradient-to-r from-red-700 via-red-600 to-red-700 hover:from-red-600 hover:via-red-500 hover:to-red-600 border border-red-400/40 text-white font-bold tracking-wide shadow-lg shadow-red-950/60 transition transform active:scale-[0.99] disabled:opacity-50 cursor-pointer"
           >
             {loading ? 'Generando magia navideña...' : 'Generar Sorteo y Links Secretos'}
@@ -128,7 +145,10 @@ export default function HomePage() {
                   key={p.id}
                   className="flex items-center justify-between bg-black/35 border border-emerald-500/20 px-4 py-3 rounded-xl"
                 >
-                  <span className="font-semibold text-white">{p.name}</span>
+                  <div>
+                    <span className="font-semibold text-white block">{p.name}</span>
+                    <span className="text-xs font-mono text-amber-300/80">Clave: {p.pin}</span>
+                  </div>
                   <button
                     onClick={() => copyLink(p.id, p.token)}
                     className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-lg border transition cursor-pointer ${
